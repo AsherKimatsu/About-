@@ -1,0 +1,272 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Brang San Awung — Tuition</title>
+<style>
+:root{
+  --bg:#05060a; --card:#0d1116; --accent:#6ee7b7; --accent-2:#7cc3ff; --muted:#9aa6b2;
+  --glass: rgba(255,255,255,0.02); --glass-2: rgba(255,255,255,0.015);
+  --neon: 0 0 20px rgba(110,231,183,0.08), 0 0 40px rgba(110,231,183,0.03);
+}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{
+  margin:0;font-family:Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+  color: #e6eef3; background: linear-gradient(180deg, #020205 0%, #05060a 100%);
+  -webkit-font-smoothing:antialiased; -moz-osx-font-smoothing:grayscale;
+  overflow-x:hidden;
+}
+
+/* Intro overlay */
+#intro{
+  position:fixed;inset:0;display:flex;align-items:center;justify-content:center;z-index:60;
+  background:linear-gradient(180deg, rgba(2,6,23,0.9), rgba(2,6,23,0.6));
+  backdrop-filter: blur(4px); flex-direction:column;gap:18px;
+}
+.logo {
+  font-weight:900;font-size:36px;letter-spacing:1px;color:transparent;
+  -webkit-text-stroke:1px rgba(120,200,180,0.9);
+  background: linear-gradient(90deg,#6ee7b7,#7cc3ff);
+  -webkit-background-clip: text; animation:logoPop .9s cubic-bezier(.2,.9,.2,1) .3s both;
+  text-align:center;
+}
+.tag {color:var(--muted);font-size:15px;opacity:0;transform:translateY(8px);animation:fadeUp .6s .7s both;text-align:center}
+@keyframes logoPop {from{transform:scale(.6);opacity:0} to{transform:scale(1);opacity:1}}
+@keyframes fadeUp {to{opacity:1;transform:translateY(0)}}
+
+/* layout */
+.container{position:relative;z-index:1;max-width:1100px;margin:110px auto;padding:28px}
+.header{display:flex;gap:20px;align-items:center;margin-bottom:18px;flex-wrap:wrap}
+.avatar{width:120px;height:120px;border-radius:16px;background:linear-gradient(135deg,#081018,#0f1624);
+  display:flex;align-items:center;justify-content:center;font-weight:800;font-size:22px;color:var(--muted);
+  border:1px solid rgba(255,255,255,0.03);cursor:pointer;transition:transform .25s ease}
+.avatar:hover{transform:translateY(-6px) rotate(-2deg)}
+.hero{flex:1;min-width:260px}
+.h-title{font-size:26px;margin:0;letter-spacing:0.6px}
+.h-sub{margin:6px 0 0 0;color:var(--muted)}
+.nav{display:flex;gap:10px;margin-top:12px;flex-wrap:wrap}
+.chip{background:linear-gradient(90deg, rgba(255,255,255,0.02), transparent);padding:8px 12px;border-radius:999px;border:1px solid rgba(255,255,255,0.02);font-weight:700;cursor:pointer}
+.chip.active{box-shadow:var(--neon);transform:translateY(-4px)}
+
+/* sections */
+.section{margin-top:28px}
+.card{background:linear-gradient(180deg,var(--glass),var(--glass-2));border-radius:12px;padding:18px;border:1px solid rgba(255,255,255,0.02);box-shadow:0 6px 30px rgba(2,6,23,0.6)}
+.subjects{display:flex;gap:12px;flex-wrap:wrap}
+.subj{
+  flex:1 0 150px;padding:18px;border-radius:12px;cursor:pointer;position:relative;
+  background:linear-gradient(180deg, rgba(255,255,255,0.02), transparent);border:1px solid rgba(255,255,255,0.03);
+  overflow:hidden;transition:transform .25s ease, box-shadow .25s ease;
+}
+.subj:hover{transform:translateY(-8px);box-shadow:0 18px 50px rgba(2,6,23,0.6)}
+.icon{font-weight:900;font-size:20px;display:inline-block;width:44px;height:44px;border-radius:10px;background:rgba(255,255,255,0.02);display:flex;align-items:center;justify-content:center;margin-bottom:8px}
+
+.badge{display:inline-block;padding:6px 10px;border-radius:999px;background:rgba(110,231,183,0.08);color:var(--accent);font-weight:700;border:1px solid rgba(110,231,183,0.06)}
+.btn{background:linear-gradient(90deg,#0ea5a8,#6ee7b7);color:#042022;padding:10px 14px;border-radius:12px;border:none;font-weight:800;cursor:pointer;box-shadow:0 12px 30px rgba(110,231,183,0.06);transition:transform .14s}
+.btn:hover{transform:translateY(-4px)}
+.btn.ghost{background:transparent;border:1px solid rgba(255,255,255,0.04);color:var(--muted)}
+
+.footer{margin-top:30px;text-align:center;color:var(--muted);font-size:13px}
+.modal-wrap{position:fixed;inset:0;display:none;align-items:center;justify-content:center;z-index:70}
+.modal{width:720px;max-width:95%;background:linear-gradient(180deg,#061018,#07121a);border-radius:14px;padding:22px;border:1px solid rgba(255,255,255,0.03)}
+.row{display:flex;gap:12px;flex-wrap:wrap}
+.input,textarea,select{background:transparent;border:1px solid rgba(255,255,255,0.04);padding:12px;border-radius:10px;color:inherit;outline:none;width:100%}
+.input::placeholder{color:rgba(255,255,255,0.3)}
+.small-muted{color:var(--muted);font-size:13px;margin-top:8px}
+
+#confetti{position:fixed;inset:0;pointer-events:none;z-index:80}
+.reveal{opacity:0;transform:translateY(14px);transition:all .6s cubic-bezier(.2,.9,.2,1)}
+.reveal.visible{opacity:1;transform:translateY(0)}
+@media (max-width:900px){.avatar{width:88px;height:88px}.h-title{font-size:22px}}
+</style>
+</head>
+<body>
+<div id="intro">
+  <div class="logo">Brang San Awung</div>
+  <div class="tag">Math • Science • Social Studies — Learn with Fun</div>
+  <div style="margin-top:12px"><button id="enterBtn" class="btn">Enter Site</button></div>
+</div>
+
+<canvas id="confetti"></canvas>
+
+<div class="container" id="mainContent" style="opacity:0;transform:translateY(18px)">
+  <header class="header">
+    <div class="avatar" id="avatar">BSA</div>
+    <div class="hero">
+      <h1 class="h-title">Brang San Awung <span style="color:var(--muted);font-weight:500">— Tutor</span></h1>
+      <div class="h-sub">B.Sc(Q) (Phys) · 8 years teaching · Available Monday–Sunday</div>
+      <nav class="nav">
+        <div class="chip active" data-to="about">About</div>
+        <div class="chip" data-to="subjects">Subjects</div>
+        <div class="chip" data-to="fees">Fees</div>
+        <div class="chip" data-to="contact">Contact</div>
+      </nav>
+    </div>
+  </header>
+
+  <section id="about" class="section reveal">
+    <div class="card">
+      <h2>About Me</h2>
+      <p class="small-muted" style="margin-top:10px">
+        Hi! I'm <strong>Brang San Awung</strong>. I have a B.Sc(Q) in Physics and over 8 years of experience teaching Math, Science, and Social Studies. My goal is to make learning clear, interactive, and fun!
+      </p>
+      <div style="margin-top:12px" class="badge">Friendly • Patient • Results</div>
+      <div style="margin-top:12px" class="small-muted">Tip: Click my avatar for a fun surprise!</div>
+    </div>
+  </section>
+
+  <section id="subjects" class="section reveal">
+    <h3 style="margin:0 0 10px 0">Subjects</h3>
+    <div class="card subjects">
+      <div class="subj" data-subj="Math"><div class="icon">∑</div><strong>Math</strong><div class="small-muted" style="margin-top:6px">Problem-solving, algebra, exam tips.</div></div>
+      <div class="subj" data-subj="Science"><div class="icon">⚛</div><strong>Science</strong><div class="small-muted" style="margin-top:6px">Physics & experiments simplified.</div></div>
+      <div class="subj" data-subj="Social Studies"><div class="icon">🌍</div><strong>Social Studies</strong><div class="small-muted" style="margin-top:6px">History & civics explained clearly.</div></div>
+    </div>
+  </section>
+
+  <section id="fees" class="section reveal">
+    <div class="card">
+      <h3>Fees & Payment</h3>
+      <p class="small-muted">Tuition starts from <strong>฿1500 / subject</strong>. Payment via <strong>KPay</strong> (Thai bank). Bank transfer or cash also accepted.</p>
+      <div style="margin-top:12px"><button class="btn" id="contactCTA">Contact Me</button></div>
+    </div>
+  </section>
+
+  <section id="contact" class="section reveal">
+    <div class="card">
+      <h3>Contact</h3>
+      <div style="display:flex;gap:12px;flex-wrap:wrap;margin-top:12px">
+        <div class="card" style="flex:1;min-width:220px"><div class="small-muted">Phone</div><div style="font-weight:800">09-45051374</div></div>
+        <div class="card" style="flex:1;min-width:220px"><div class="small-muted">Email</div><div style="font-weight:800">charlesmoorenhkum@gmail.com</div></div>
+        <div class="card" style="flex:1;min-width:220px"><div class="small-muted">Facebook</div><div style="font-weight:800">Charles Moore Nhkum</div></div>
+      </div>
+      <div style="margin-top:14px"><button class="btn ghost" id="openContact">Send Message</button></div>
+    </div>
+  </section>
+
+  <footer class="footer reveal">
+    <div>© 2025 Brang San Awung Tuition — Built with ❤️</div>
+    <div style="margin-top:8px;color:var(--muted)">Tutor Dashboard available with password <strong>tutorpass</strong></div>
+  </footer>
+</div>
+
+<div class="modal-wrap" id="modalWrap">
+  <div class="modal">
+    <h3 id="modalTitle">Send a Message</h3>
+    <div style="margin-top:12px" class="row">
+      <input id="c_name" class="input" placeholder="Your name">
+      <input id="c_contact" class="input" placeholder="Phone or email">
+    </div>
+    <div style="margin-top:12px">
+      <textarea id="c_message" class="input" rows="4" placeholder="Message"></textarea>
+    </div>
+    <div style="display:flex;justify-content:flex-end;gap:10px;margin-top:12px">
+      <button class="btn ghost" id="modalCancel">Cancel</button>
+      <button class="btn" id="modalSend">Send</button>
+    </div>
+  </div>
+</div>
+
+<button id="tutorBtn" style="position:fixed;right:18px;bottom:18px;padding:12px 14px;border-radius:12px;border:none;background:linear-gradient(90deg,#6ee7b7,#7cc3ff);font-weight:800;cursor:pointer;z-index:70">Tutor</button>
+
+<script>
+// Helper small utilities
+function qs(sel){return document.querySelector(sel)}
+function qsa(sel){return Array.from(document.querySelectorAll(sel))}
+
+// Intro flow
+const intro = qs('#intro'), enterBtn = qs('#enterBtn'), main = qs('#mainContent');
+enterBtn.addEventListener('click', ()=>{
+  intro.animate([{opacity:1},{opacity:0}],{duration:600,easing:'ease'}).onfinish = ()=>{
+    intro.style.display='none'; main.style.transition='all .8s cubic-bezier(.2,.9,.2,1)'; main.style.opacity=1; main.style.transform='translateY(0)'; revealAll(); startParticles();
+  };
+});
+
+// Particles background (subtle)
+let pCanvas, pCtx, particles = [];
+function startParticles(){
+  pCanvas = document.createElement('canvas'); pCanvas.style.position='fixed'; pCanvas.style.inset=0; pCanvas.style.zIndex=0; pCanvas.style.pointerEvents='none'; pCanvas.style.opacity='0.5';
+  document.body.appendChild(pCanvas); pCtx = pCanvas.getContext('2d');
+  function resize(){pCanvas.width = innerWidth; pCanvas.height = innerHeight; initP(); } window.addEventListener('resize', resize); resize();
+  function initP(){ particles = []; for(let i=0;i<60;i++){ particles.push({x:Math.random()*pCanvas.width, y:Math.random()*pCanvas.height, r:Math.random()*2+0.6, vx:(Math.random()-0.5)*0.6, vy:(Math.random()-0.5)*0.6, hue: Math.random()*360}) } }
+  function frame(){ pCtx.clearRect(0,0,pCanvas.width,pCanvas.height); for(let p of particles){ p.x+=p.vx; p.y+=p.vy; if(p.x<0) p.x=pCanvas.width; if(p.x>pCanvas.width) p.x=0; if(p.y<0) p.y=pCanvas.height; if(p.y>pCanvas.height) p.y=0; let g=pCtx.createRadialGradient(p.x,p.y,0,p.x,p.y,p.r*12); g.addColorStop(0,'hsla('+p.hue+',70%,60%,0.04)'); g.addColorStop(1,'transparent'); pCtx.fillStyle=g; pCtx.beginPath(); pCtx.arc(p.x,p.y,p.r*8,0,Math.PI*2); pCtx.fill(); } requestAnimationFrame(frame); } frame();
+}
+
+// reveal on load
+function revealAll(){ qsa('.reveal').forEach((el,i)=> setTimeout(()=> el.classList.add('visible'), 200 + i*160)) }
+
+// avatar easter egg -> confetti
+qs('#avatar').addEventListener('click', ()=> { burstConfetti(30); });
+
+// subject cards open modal prefilled
+qsa('.subj').forEach(s => s.addEventListener('click', ()=>{
+  const subj = s.getAttribute('data-subj'); openModal(subj, `I'm interested in ${subj} tuition. Available times: ...`);
+}));
+
+// nav smooth scroll
+qsa('.chip').forEach(ch => ch.addEventListener('click', ()=>{
+  qsa('.chip').forEach(c=>c.classList.remove('active')); ch.classList.add('active');
+  const id = ch.getAttribute('data-to'); qs('#' + id).scrollIntoView({behavior:'smooth', block:'start'});
+}));
+
+// modal control
+function openModal(subject = '', prefill = ''){
+  qs('#modalWrap').style.display = 'flex'; if(subject){ qs('#c_message').value = prefill; }
+  if(subject) qs('#modalTitle').textContent = 'Message about ' + subject;
+}
+function closeModal(){ qs('#modalWrap').style.display = 'none'; qs('#modalTitle').textContent = 'Send a Message'; qs('#c_name').value=''; qs('#c_contact').value=''; qs('#c_message').value=''; }
+
+qs('#openContact').addEventListener('click', ()=> openModal());
+qs('#contactCTA').addEventListener('click', ()=> openModal());
+qs('#modalCancel').addEventListener('click', ()=> closeModal());
+
+// save messages to localStorage (demo)
+qs('#modalSend').addEventListener('click', ()=>{
+  const name = qs('#c_name').value.trim(); const contact = qs('#c_contact').value.trim(); const message = qs('#c_message').value.trim();
+  if(!name || !contact || !message){ alert('Please fill name, contact and message'); return; }
+  const arr = JSON.parse(localStorage.getItem('tuition_msgs') || '[]');
+  arr.push({id:Date.now(), name, contact, message, created: new Date().toLocaleString()});
+  localStorage.setItem('tuition_msgs', JSON.stringify(arr));
+  closeModal(); burstConfetti(120); showToast('Message sent! Brang will contact you soon.');
+});
+
+// Tutor admin viewing messages
+qs('#tutorBtn').addEventListener('click', ()=>{
+  const pw = prompt('Enter tutor password');
+  if(pw !== 'tutorpass'){ alert('Wrong password'); return; }
+  const arr = JSON.parse(localStorage.getItem('tuition_msgs') || '[]');
+  if(arr.length === 0){ alert('No messages yet'); return; }
+  const out = arr.map(m => `${m.name} (${m.contact}) @ ${m.created}\n${m.message}`).join('\n\n');
+  alert(out);
+});
+
+// confetti implementation (canvas)
+const confettiCanvas = qs('#confetti'); confettiCanvas.width = innerWidth; confettiCanvas.height = innerHeight; window.addEventListener('resize', ()=>{ confettiCanvas.width = innerWidth; confettiCanvas.height = innerHeight; });
+function burstConfetti(amount){
+  const ctx = confettiCanvas.getContext('2d');
+  const conf = [];
+  for(let i=0;i<amount;i++){ conf.push({ x: innerWidth/2 + (Math.random()-0.5)*200, y: innerHeight/2 + (Math.random()-0.5)*100, vx:(Math.random()-0.5)*6, vy:-Math.random()*8-2, r: Math.random()*6+2, color:`hsl(${Math.random()*360},70%,60%)`, rot: Math.random()*360 }); }
+  let t=0;
+  function draw(){
+    ctx.clearRect(0,0,confettiCanvas.width, confettiCanvas.height);
+    t++;
+    for(const p of conf){ p.x += p.vx; p.y += p.vy; p.vy += 0.28; p.rot += p.vx*0.06; ctx.save(); ctx.translate(p.x,p.y); ctx.rotate(p.rot*Math.PI/180); ctx.fillStyle = p.color; ctx.fillRect(-p.r/2, -p.r/2, p.r, p.r); ctx.restore(); }
+    if(t < 140) requestAnimationFrame(draw); else ctx.clearRect(0,0,confettiCanvas.width, confettiCanvas.height);
+  }
+  draw();
+}
+
+// toast notification
+function showToast(text){
+  const d = document.createElement('div'); d.textContent = text; Object.assign(d.style,{position:'fixed',left:'50%',transform:'translateX(-50%)',bottom:'24px',background:'linear-gradient(90deg,#0ea5a8,#7cc3ff)',color:'#032022',padding:'10px 14px',borderRadius:'10px',fontWeight:800,zIndex:90}); document.body.appendChild(d); setTimeout(()=> d.animate([{opacity:1,transform:'translateY(0)'},{opacity:0,transform:'translateY(10px)'}],{duration:900}).onfinish = ()=> d.remove(),2200);
+}
+
+// small UX niceties: auto-fill subject from subject card click handled above
+
+// initial small animation for chips
+qsa('.chip').forEach((c,i)=> setTimeout(()=> c.classList.add('active'), 600 + i*120));
+
+</script>
+</body>
+</html>
